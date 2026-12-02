@@ -5,7 +5,7 @@ date: '2026-12-02'
 author: Admin
 excerpt: ''
 tags: []
-draft: true
+draft: false
 ---
 Big transformations rarely begin with dramatic overhauls. More often, they start with actions so small they feel almost effortless—reading two pages before bed, stretching for three minutes after waking up, or writing down a single priority before opening an inbox.
 
