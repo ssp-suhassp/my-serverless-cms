@@ -17,6 +17,8 @@ Ambitious plans rely heavily on motivation, which naturally fluctuates with ener
 - **Delayed rewards:** Meaningful results take weeks or months to appear, making early effort feel invisible.
 - **Fragile schedules:** Rigid commitments leave little room for travel, illness, or unexpected deadlines.
 
+![](/uploads/404-1794372900041.webp)
+
 ## Building Habits That Survive Busy Days
 
 The secret to consistency is lowering the barrier to entry so the habit stays alive even on your hardest days.
