@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BlockRenderer from '../components/BlockRenderer.astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
+import siteConfig from '../site.config.json';
 
 export async function getStaticPaths() {
   const pages = await getCollection('pages', ({ data }) => data.slug !== 'home');
@@ -18,13 +19,16 @@ interface Props {
 const { page } = Astro.props;
 ---
 
-<BaseLayout title={page.data.title} description={page.data.description}>
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-2">
-      {page.data.title}
-    </h1>
-    <p class="text-slate-400 text-sm mb-8">Last updated: {page.data.updatedAt}</p>
+<BaseLayout title={`${page.data.title} | ${siteConfig.siteTitle}`} description={page.data.description}>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+    <div class="border-b border-stone-800/80 pb-6 mb-4">
+      <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-stone-50 tracking-tight mb-2">
+        {page.data.title}
+      </h1>
+      <p class="text-stone-500 font-mono text-xs">
+        Updated {new Date(page.data.updatedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+      </p>
+    </div>
     <BlockRenderer blocks={page.data.blocks} />
   </div>
 </BaseLayout>
-

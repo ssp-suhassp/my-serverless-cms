@@ -2,60 +2,123 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import { withBase } from '../../utils/basePath';
+import siteConfig from '../../site.config.json';
 
 const posts = await getCollection('posts', ({ data }) => {
   return import.meta.env.PROD ? !data.draft : true;
 });
 
 posts.sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
+
+const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
 ---
 
-<BaseLayout title="Articles | GitCMS Engine" description="Explore technical articles published via Serverless Headless CMS.">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-    <div class="mb-12">
-      <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Articles</h1>
-      <p class="text-slate-400 mt-2 text-base">
-        All published articles stored in Git Markdown and served via GitHub Pages.
+<BaseLayout
+  title={`Articles | ${siteConfig.siteTitle}`}
+  description={`Articles published on ${siteConfig.siteTitle}`}
+>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-12">
+    <div class="mb-8 border-b border-stone-800/80 pb-8">
+      <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-stone-50 tracking-tight">Articles</h1>
+      <p class="text-stone-400 mt-2 text-sm">
+        {posts.length} {posts.length === 1 ? 'article' : 'articles'} published in Markdown and served statically.
       </p>
+
+      {allTags.length > 0 && (
+        <div class="flex flex-wrap gap-1.5 mt-5" id="tag-filters">
+          <button
+            type="button"
+            data-tag=""
+            class="tag-filter-btn px-2.5 py-1 rounded-md text-xs font-mono border border-stone-300 bg-stone-100 text-stone-950 font-medium transition-colors"
+          >
+            All
+          </button>
+          {allTags.map((tag) => (
+            <button
+              type="button"
+              data-tag={tag}
+              class="tag-filter-btn px-2.5 py-1 rounded-md text-xs font-mono border border-stone-800 bg-[#121316] text-stone-400 hover:text-stone-200 hover:border-stone-700 transition-colors"
+            >
+              #{tag}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="articles-grid">
       {posts.map((post) => (
-        <article class="p-6 rounded-2xl bg-slate-800/40 border border-slate-700/60 hover:border-indigo-500/50 transition-all flex flex-col justify-between">
-          <div>
-            <div class="flex items-center gap-3 text-xs text-slate-400 mb-3">
-              <time datetime={post.data.date}>{post.data.date}</time>
-              <span>•</span>
-              <span>{post.data.author}</span>
-              {post.data.draft && (
-                <span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[10px] font-semibold uppercase">
-                  Draft
-                </span>
-              )}
-            </div>
-            <h2 class="text-xl font-bold text-white mb-2 hover:text-indigo-400 transition-colors">
-              <a href={withBase(`/blog/${post.slug}`)}>{post.data.title}</a>
-            </h2>
-            <p class="text-slate-400 text-sm leading-relaxed mb-4">{post.data.excerpt}</p>
-          </div>
-
-          <div class="flex items-center justify-between pt-4 border-t border-slate-700/40">
-            <div class="flex flex-wrap gap-2">
-              {post.data.tags.map((tag) => (
-                <span class="text-xs px-2 py-0.5 rounded bg-slate-700/60 text-slate-300">
-                  #{tag}
-                </span>
-              ))}
-            </div>
-            <a
-              href={withBase(`/blog/${post.slug}`)}
-              class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 inline-flex items-center gap-1"
-            >
-              Read article &rarr;
+        <article
+          data-tags={post.data.tags.join(',')}
+          class="post-card rounded-xl bg-[#121316] border border-stone-800/80 hover:border-stone-700 transition-colors flex flex-col justify-between overflow-hidden"
+        >
+          {post.data.coverImage && (
+            <a href={withBase(`/blog/${post.slug}`)} class="block aspect-[16/9] bg-stone-950 border-b border-stone-800/80 overflow-hidden">
+              <img
+                src={withBase(post.data.coverImage)}
+                alt={post.data.title}
+                class="w-full h-full object-cover"
+                loading="lazy"
+              />
             </a>
+          )}
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2.5 text-xs font-mono text-stone-500 mb-3">
+                <time datetime={post.data.date}>{post.data.date}</time>
+                <span>&middot;</span>
+                <span>{post.data.author}</span>
+                {post.data.draft && (
+                  <span class="px-1.5 py-0.5 rounded bg-amber-950/60 text-amber-400 border border-amber-800/40 text-[10px] font-semibold uppercase">
+                    Draft
+                  </span>
+                )}
+              </div>
+              <h2 class="font-serif text-xl font-semibold text-stone-100 mb-2 leading-snug hover:text-white transition-colors">
+                <a href={withBase(`/blog/${post.slug}`)}>{post.data.title}</a>
+              </h2>
+              <p class="text-stone-400 text-sm leading-relaxed mb-5 line-clamp-2">{post.data.excerpt}</p>
+            </div>
+
+            <div class="flex items-center justify-between pt-4 border-t border-stone-800/60">
+              <div class="flex flex-wrap gap-1.5">
+                {post.data.tags.map((tag) => (
+                  <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-stone-900 text-stone-400 border border-stone-800">
+                    #{tag}
+                  </span>
+                ))}
+              </div>
+              <a
+                href={withBase(`/blog/${post.slug}`)}
+                class="text-xs font-medium text-stone-200 hover:text-white inline-flex items-center gap-1 shrink-0 ml-2"
+              >
+                Read &rarr;
+              </a>
+            </div>
           </div>
         </article>
       ))}
     </div>
   </div>
+
+  <script>
+    const buttons = document.querySelectorAll('.tag-filter-btn');
+    const cards = document.querySelectorAll('.post-card');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tag = btn.getAttribute('data-tag') || '';
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.className = active
+            ? 'tag-filter-btn px-2.5 py-1 rounded-md text-xs font-mono border border-stone-300 bg-stone-100 text-stone-950 font-medium transition-colors'
+            : 'tag-filter-btn px-2.5 py-1 rounded-md text-xs font-mono border border-stone-800 bg-[#121316] text-stone-400 hover:text-stone-200 hover:border-stone-700 transition-colors';
+        });
+        cards.forEach((card) => {
+          const tags = (card.getAttribute('data-tags') || '').split(',').filter(Boolean);
+          const show = !tag || tags.includes(tag);
+          (card as HTMLElement).style.display = show ? 'flex' : 'none';
+        });
+      });
+    });
+  </script>
 </BaseLayout>

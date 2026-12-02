@@ -1,3 +1,5 @@
+import { Marked, type Tokens } from 'marked';
+
 export function withBase(path: string = ''): string {
   if (!path) {
     return '';
@@ -12,6 +14,11 @@ export function withBase(path: string = ''): string {
   const cleanPath = path.startsWith('/') ? path : `/${path}`;
 
   if (!cleanBase) {
+    return cleanPath;
+  }
+
+  // Avoid double prefixing
+  if (cleanPath === cleanBase || cleanPath.startsWith(`${cleanBase}/`)) {
     return cleanPath;
   }
 
@@ -38,4 +45,19 @@ export function rewriteHtmlSubpaths(html: string): string {
     }
     return `${attr}="${cleanBase}/${targetPath}"`;
   });
+}
+
+export function createMarkedInstance(): Marked {
+  const instance = new Marked();
+  instance.use({
+    renderer: {
+      image(token: Tokens.Image): string {
+        const resolvedHref = withBase(token.href);
+        const titleAttr = token.title ? ` title="${token.title}"` : '';
+        const altAttr = token.text ? ` alt="${token.text}"` : ' alt=""';
+        return `<img src="${resolvedHref}"${altAttr}${titleAttr} loading="lazy" class="rounded-xl border border-stone-800 max-w-full h-auto my-6" />`;
+      },
+    },
+  });
+  return instance;
 }

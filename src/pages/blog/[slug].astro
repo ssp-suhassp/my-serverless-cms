@@ -1,8 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { marked } from 'marked';
-import { withBase, rewriteHtmlSubpaths } from '../../utils/basePath';
+import { withBase, rewriteHtmlSubpaths, createMarkedInstance } from '../../utils/basePath';
+import siteConfig from '../../site.config.json';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts', ({ data }) => {
@@ -20,83 +20,93 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const rawHtml = await marked.parse(post.body || '');
+const md = createMarkedInstance();
+const rawHtml = await md.parse(post.body || '');
 const renderedHtml = rewriteHtmlSubpaths(rawHtml);
+
+const wordCount = (post.body || '').trim().split(/\s+/).filter(Boolean).length;
+const readMinutes = Math.max(1, Math.ceil(wordCount / 220));
 ---
 
 <BaseLayout
-  title={`${post.data.title} | GitCMS`}
+  title={`${post.data.title} | ${siteConfig.siteTitle}`}
   description={post.data.excerpt}
   coverImage={post.data.coverImage ? withBase(post.data.coverImage) : undefined}
 >
-  <article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-    <div class="mb-8">
+  <article class="max-w-2xl mx-auto px-4 sm:px-6 py-12">
+    <header class="mb-8">
       <a
         href={withBase('/blog')}
-        class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 inline-flex items-center gap-1 mb-6"
+        class="text-xs font-medium text-stone-400 hover:text-stone-100 inline-flex items-center gap-1 mb-8 transition-colors"
       >
-        &larr; Back to all articles
+        &larr; All articles
       </a>
 
-      <div class="flex items-center gap-3 text-xs text-slate-400 mb-4">
+      <div class="flex flex-wrap items-center gap-2.5 text-xs font-mono text-stone-500 mb-4">
         <time datetime={post.data.date}>{post.data.date}</time>
-        {post.data.updated && <span>(Updated: {post.data.updated})</span>}
-        <span>•</span>
-        <span>By {post.data.author}</span>
+        {post.data.updated && <span>(Updated {post.data.updated})</span>}
+        <span>&middot;</span>
+        <span>{post.data.author}</span>
+        <span>&middot;</span>
+        <span>{readMinutes} min read</span>
         {post.data.draft && (
-          <span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 font-semibold uppercase">
+          <span class="px-1.5 py-0.5 rounded bg-amber-950/60 text-amber-400 border border-amber-800/40 text-[10px] font-semibold uppercase">
             Draft
           </span>
         )}
       </div>
 
-      <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight mb-4">
+      <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-stone-50 tracking-tight leading-[1.15] mb-5">
         {post.data.title}
       </h1>
 
-      <p class="text-lg text-slate-300 leading-relaxed italic border-l-2 border-indigo-500 pl-4 my-6">
-        {post.data.excerpt}
-      </p>
+      {post.data.excerpt && (
+        <p class="text-base sm:text-lg text-stone-400 leading-relaxed mb-6">
+          {post.data.excerpt}
+        </p>
+      )}
 
-      <div class="flex flex-wrap gap-2 pt-2">
-        {post.data.tags.map((tag) => (
-          <span class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-            #{tag}
-          </span>
-        ))}
-      </div>
-    </div>
+      {post.data.tags.length > 0 && (
+        <div class="flex flex-wrap gap-1.5">
+          {post.data.tags.map((tag) => (
+            <span class="text-xs font-mono px-2.5 py-0.5 rounded-md bg-stone-900 text-stone-300 border border-stone-800">
+              #{tag}
+            </span>
+          ))}
+        </div>
+      )}
+    </header>
 
     {post.data.coverImage && (
-      <div class="mb-10 rounded-2xl overflow-hidden border border-slate-800">
+      <figure class="mb-10 rounded-xl overflow-hidden border border-stone-800 bg-stone-950">
         <img
           src={withBase(post.data.coverImage)}
           alt={post.data.title}
-          class="w-full h-auto object-cover max-h-96"
+          class="w-full h-auto object-cover max-h-[420px]"
         />
-      </div>
+      </figure>
     )}
 
     <div
-      class="text-slate-300 space-y-6 leading-relaxed [&>h1]:text-2xl [&>h1]:font-bold [&>h1]:text-white [&>h1]:mt-8 [&>h2]:text-xl [&>h2]:font-bold [&>h2]:text-white [&>h2]:mt-6 [&>ul]:list-disc [&>ul]:pl-6 [&>ol]:list-decimal [&>ol]:pl-6 [&>p]:leading-relaxed [&>blockquote]:border-l-2 [&>blockquote]:border-indigo-500 [&>blockquote]:pl-4 [&>blockquote]:italic [&>blockquote]:text-slate-400"
+      class="text-stone-300 space-y-5 leading-7 [&>h1]:font-serif [&>h1]:text-2xl [&>h1]:font-semibold [&>h1]:text-stone-50 [&>h1]:mt-10 [&>h2]:font-serif [&>h2]:text-xl [&>h2]:font-semibold [&>h2]:text-stone-100 [&>h2]:mt-8 [&>h3]:text-lg [&>h3]:font-semibold [&>h3]:text-stone-100 [&>h3]:mt-6 [&>ul]:list-disc [&>ul]:pl-5 [&>ol]:list-decimal [&>ol]:pl-5 [&>li]:mt-1.5 [&>p]:text-[16px] [&>blockquote]:border-l-2 [&>blockquote]:border-stone-600 [&>blockquote]:pl-4 [&>blockquote]:italic [&>blockquote]:text-stone-400 [&>pre]:bg-[#121316] [&>pre]:border [&>pre]:border-stone-800 [&>pre]:p-4 [&>pre]:rounded-lg [&>pre]:overflow-x-auto [&_code]:font-mono [&_code]:text-xs [&_code]:bg-stone-900 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_a]:text-stone-100 [&_a]:underline [&_a]:underline-offset-4 [&>hr]:border-stone-800 [&>hr]:my-8"
       set:html={renderedHtml}
     />
 
-    <div class="mt-16 pt-8 border-t border-slate-800 flex items-center justify-between">
+    <footer class="mt-14 pt-8 border-t border-stone-800/80 flex items-center justify-between">
       <a
         href={withBase('/blog')}
-        class="text-sm font-semibold text-indigo-400 hover:text-indigo-300 inline-flex items-center gap-1"
+        class="text-xs font-medium text-stone-400 hover:text-stone-100 inline-flex items-center gap-1 transition-colors"
       >
-        &larr; Back to all articles
+        &larr; All articles
       </a>
       <a
         href={withBase(`/api/posts/${post.slug}.json`)}
         target="_blank"
         rel="noopener noreferrer"
-        class="text-xs px-3 py-1.5 rounded bg-slate-800 text-slate-300 hover:text-white border border-slate-700"
+        class="text-xs font-mono px-3 py-1.5 rounded-md bg-stone-900 text-stone-300 hover:text-white border border-stone-800 transition-colors"
       >
-        View Headless JSON Payload
+        JSON Payload
       </a>
-    </div>
+    </footer>
   </article>
 </BaseLayout>

@@ -1,7 +1,6 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { marked } from 'marked';
-import { withBase, rewriteHtmlSubpaths } from '../../../utils/basePath';
+import { withBase, rewriteHtmlSubpaths, createMarkedInstance } from '../../../utils/basePath';
 
 export const prerender = true;
 
@@ -22,7 +21,8 @@ interface Props {
 
 export const GET: APIRoute = async ({ props }) => {
   const { post } = props as Props;
-  const rawHtml = await marked.parse(post.body || '');
+  const md = createMarkedInstance();
+  const rawHtml = await md.parse(post.body || '');
   const renderedHtml = rewriteHtmlSubpaths(rawHtml);
 
   const payload = {
